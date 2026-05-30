@@ -1,0 +1,13 @@
+{
+  "name": "gloryfuel-telegram-bot",
+  "version": "1.0.0",
+  "description": "Telegram bot for Gloryfuel - browse and get Next Toppers lectures",
+  "main": "bot.js",
+  "scripts": {
+    "start": "node bot.js"
+  },
+  "dependencies": {
+    "telegraf": "^4.16.3",
+    "node-fetch": "^2.7.0"
+  }
+}
