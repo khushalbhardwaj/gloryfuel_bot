@@ -52,11 +52,16 @@ async function getFolderContent(batchId, folderId) {
 }
 
 async function getMediaUrl(contentId, courseId) {
-  const res = await fetch(
-    `${WASMER_BASE}/content-details?content_id=${contentId}&course_id=${courseId}`
-  );
-  const json = await res.json();
-  return json.success ? json.data : null;
+  try {
+    const res = await fetch(
+      `${WASMER_BASE}/content-details?content_id=${contentId}&course_id=${courseId}`
+    );
+    const text = await res.text();
+    const json = JSON.parse(text);
+    return json && json.success ? json.data : null;
+  } catch {
+    return null;
+  }
 }
 
 module.exports = { getBatches, getSubjects, getFolderContent, getMediaUrl };
