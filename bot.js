@@ -135,12 +135,26 @@ bot.action(/video:(.+?):(.+)/, async (ctx) => {
         reply_markup: { inline_keyboard: [[Markup.button.callback('◀ Back', `folder:${batchId}:0`)]] }
       });
     }
-    await ctx.replyWithVideo(data.file_url, {
-      caption: '🎬 Here is your lecture!',
-      supports_streaming: true
-    });
+    const isHls = data.file_url.endsWith('.m3u8') || data.file_url.includes('.m3u8');
+    if (isHls) {
+      const mp4 = data.download_urls && data.download_urls.length
+        ? data.download_urls[data.download_urls.length - 1].src || data.download_urls[0]
+        : null;
+      if (mp4) {
+        await ctx.replyWithVideo(mp4, { caption: '🎬 Here is your lecture!' });
+      } else {
+        await ctx.reply(`🎬 Stream link (open in browser):\n${data.file_url}`);
+      }
+    } else {
+      try {
+        await ctx.replyWithVideo(data.file_url, { caption: '🎬 Here is your lecture!' });
+      } catch {
+        await ctx.reply(`🎬 Video link:\n${data.file_url}`);
+      }
+    }
   } catch (e) {
-    await ctx.reply('❌ Failed to fetch video.');
+    console.error('Video error:', e?.message || e);
+    await ctx.reply('❌ Failed to fetch video details.');
   }
 });
 
